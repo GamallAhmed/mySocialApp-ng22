@@ -1,5 +1,6 @@
-import { Component, inject, signal, ElementRef, HostListener } from '@angular/core';
+import { afterNextRender, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { FlowbiteServiceService } from '../../../../core/services/flowbite/flowbite-service.service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -9,20 +10,19 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class NavbarComponent {
   private readonly router = inject(Router);
-  
-  // عشان نتحكم في فتح وقفل القائمة
-  isDropdownOpen = signal<boolean>(false);
+  private readonly flowbiteService = inject(FlowbiteServiceService);
 
-  // دالة فتح وقفل القائمة
-  toggleDropdown() {
-    this.isDropdownOpen.update(v => !v);
+  constructor() {
+    afterNextRender(() => {
+      this.flowbiteService.loadFlowbite((flowbite) => {
+        flowbite.initFlowbite();
+      });
+    });
   }
 
-  // دالة تسجيل الخروج
-  logout() {
+  logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    this.isDropdownOpen.set(false);
     this.router.navigate(['/login']);
   }
 }
