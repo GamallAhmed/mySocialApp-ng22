@@ -1,11 +1,11 @@
 import { isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Inject, inject, Injectable, PLATFORM_ID } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FlowbiteServiceService {
-  private readonly platformId = inject(PLATFORM_ID);
+ constructor(@Inject(PLATFORM_ID) private platformId: any) {}
 
   loadFlowbite(callback: (flowbite: any) => void) {
     if (isPlatformBrowser(this.platformId)) {

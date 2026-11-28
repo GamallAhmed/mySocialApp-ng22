@@ -16,3 +16,11 @@ body{
     background-color: var(--color-secondColor);
     font-family: "SN Pro", sans-serif;
 }
+.swal2-popup {
+  font-family: inherit !important; /* بياخد نفس خط الموقع */
+}
+
+/* إخفاء التركيز الافتراضي من الأزرار عشان ميبانش شكلها وحش */
+.swal2-styled:focus {
+  box-shadow: none !important;
+}

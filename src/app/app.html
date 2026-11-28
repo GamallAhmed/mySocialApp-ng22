@@ -1,1 +1,17 @@
 <router-outlet></router-outlet>
+
+<nfl-container></nfl-container>
+
+
+<!-- ضيف ngSkipHydration هنا -->
+<ngx-spinner 
+  bdColor="rgba(240, 242, 245, 0.8)" 
+  size="large" 
+  color="#00268D" 
+  type="ball-clip-rotate-multiple"
+  [fullScreen]="true"
+  ngSkipHydration>
+  
+  <p class="text-mainColor font-bold mt-4 text-lg">Loading...</p>
+  
+</ngx-spinner>

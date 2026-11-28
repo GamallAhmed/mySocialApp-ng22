@@ -1,0 +1,189 @@
+<div (click)="closeAll()" class="flex flex-col gap-4">
+
+  <!-- 1. كارت كتابة / تعديل بوست -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-2">
+    
+    @if (editingPostId()) {
+      <div class="bg-blue-50 text-mainColor text-sm font-semibold p-3 rounded-xl mb-4 flex justify-between items-center border border-blue-100">
+        <span class="flex items-center gap-2"><i class="fa-solid fa-pen-to-square"></i> You are editing this post...</span>
+        <button (click)="cancelEdit()" class="text-red-500 hover:text-red-700 bg-white px-2 py-1 rounded-md shadow-sm transition-colors text-xs">
+          <i class="fa-solid fa-xmark"></i> Cancel
+        </button>
+      </div>
+    }
+
+    <form [formGroup]="postForm" (ngSubmit)="onCreateOrUpdatePost()">
+      
+      <div class="flex items-start gap-3 mb-4">
+        <img src="https://i.pravatar.cc/150?img=11" alt="User" class="w-10 h-10 rounded-full object-cover">
+        
+        <div class="flex flex-col w-full">
+          <span class="font-bold text-gray-800 mb-1">Ahmed Menisy</span>
+          
+          <select formControlName="privacy" class="flex items-center gap-1 text-xs font-semibold text-gray-600 bg-gray-50 px-2 py-1 rounded-md border border-gray-200 focus:outline-none w-max cursor-pointer hover:bg-gray-100 transition-colors">
+            <option value="public">Public</option>
+            <option value="followers">Followers</option>
+            <option value="only me">Only me</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea formControlName="body" placeholder="What's on your mind, Ahmed?" rows="3" 
+                class="w-full bg-gray-50 border border-gray-100 rounded-xl p-3 text-sm focus:outline-none focus:border-mainColor focus:ring-1 focus:ring-mainColor resize-none mb-3"></textarea>
+
+      @if (imagePreview() || editingImageUrl()) {
+        <div class="relative mb-3 w-max">
+          <img [src]="imagePreview() || editingImageUrl()" alt="Preview" class="max-h-48 rounded-lg border border-gray-200 shadow-sm">
+          <button type="button" (click)="removeImage(); editingImageUrl.set(null)" 
+                  class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 shadow-md transition-colors">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      }
+
+      <div class="flex items-center justify-between border-t border-gray-100 pt-3">
+        <div class="flex gap-4">
+          <label class="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-mainColor transition-colors cursor-pointer">
+            <input type="file" class="hidden" accept="image/*" (change)="onFileSelected($event)">
+            <i class="fa-regular fa-image text-green-500 text-lg"></i> Photo/video
+          </label>
+          <button type="button" class="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-mainColor transition-colors">
+            <i class="fa-regular fa-face-smile text-yellow-500 text-lg"></i> Feeling/activity
+          </button>
+        </div>
+        
+        <!-- زرار الإرسال (حل مشكلة الـ Hydration) -->
+        <button type="submit" 
+                ngSkipHydration
+                class="bg-mainColor text-white font-bold text-sm px-6 py-2 rounded-xl flex items-center gap-2 hover:bg-blue-900 transition-colors shadow-sm">
+          {{ editingPostId() ? 'Update Post' : 'Post' }}
+          <i class="fa-solid" [class.fa-check]="editingPostId()" [class.fa-paper-plane]="!editingPostId()"></i>
+        </button>
+      </div>
+      
+    </form>
+  </div>
+
+  <!-- 2. عرض البوستات -->
+  @for (post of allPosts(); track post._id) {
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 relative">
+      
+      <!-- رأس البوست -->
+      <div class="p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img [src]="post.user.photo || 'https://i.pravatar.cc/150?img=11'" alt="User" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+          <div>
+            <h3 class="font-bold text-gray-800 text-sm">{{ post.user.name }}</h3>
+            <div class="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+              <span>&#64;{{ post.user.username }}</span> &middot; 
+              <span>{{ post.createdAt | date:'shortTime' }}</span> &middot; 
+              
+              @if (post.user._id === userId()) {
+                <div class="relative">
+                  <button (click)="togglePrivacy(post._id, $event)" class="flex items-center gap-1 hover:bg-gray-100 px-1.5 py-0.5 rounded transition-colors cursor-pointer text-gray-600 font-medium">
+                    <i class="fa-solid" [class.fa-earth-americas]="post.privacy === 'public'" [class.fa-users]="post.privacy === 'followers'" [class.fa-lock]="post.privacy === 'only me'"></i> 
+                    {{ post.privacy | titlecase }} 
+                    <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+                  </button>
+                  
+                  @if (openPrivacyId() === post._id) {
+                    <div class="absolute top-full left-0 mt-1 w-28 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden">
+                      <button class="w-full text-left px-3 py-1.5 text-xs font-semibold text-white bg-blue-600">public</button>
+                      <button class="w-full text-left px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100">followers</button>
+                      <button class="w-full text-left px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100">only me</button>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <span class="flex items-center gap-1">
+                  <i class="fa-solid" [class.fa-earth-americas]="post.privacy === 'public'" [class.fa-users]="post.privacy === 'followers'" [class.fa-lock]="post.privacy === 'only me'"></i> 
+                  {{ post.privacy | titlecase }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- الـ 3 نقط -->
+        <div class="relative">
+          <button (click)="toggleMenu(post._id, $event)" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors">
+            <i class="fa-solid fa-ellipsis text-lg"></i>
+          </button>
+
+          @if (openMenuId() === post._id) {
+            <div class="absolute top-full right-0 mt-1 w-40 bg-white border border-gray-100 rounded-xl shadow-lg z-50 py-1 overflow-hidden">
+              @if (post.user._id === userId()) {
+                <button (click)="executeAction('Edit', post)" class="w-full text-left flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">
+                  <i class="fa-solid fa-pen-to-square text-gray-400 w-4"></i> Edit post
+                </button>
+                <button (click)="executeAction('Delete', post)" class="w-full text-left flex items-center gap-3 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">
+                  <i class="fa-solid fa-trash text-red-500 w-4"></i> Delete post
+                </button>
+              } @else {
+                <button (click)="executeAction('Save', post)" class="w-full text-left flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">
+                  <i class="fa-regular fa-bookmark text-gray-400 w-4"></i> Save Post
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- محتوى البوست -->
+      @if (post.body) {
+        <div class="px-4 pb-3 text-gray-800 text-sm whitespace-pre-wrap">{{ post.body }}</div>
+      }
+
+      <!-- صورة البوست -->
+      @if (post.image) {
+        <div class="px-4 pb-3">
+          <img [src]="post.image" alt="Post image" class="w-full rounded-xl object-cover max-h-[500px]">
+        </div>
+      }
+
+      <!-- إحصائيات البوست -->
+      <div class="px-4 py-2 flex items-center justify-between text-xs text-gray-500 border-b border-gray-100">
+        <div class="flex items-center gap-1">
+          <div class="bg-blue-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[8px]"><i class="fa-solid fa-thumbs-up"></i></div>
+          <span>{{ post.likesCount }} likes</span>
+        </div>
+        <div class="flex gap-3">
+          <span>{{ post.commentsCount }} comments</span>
+          <span>{{ post.sharesCount }} shares</span>
+          <a href="#" class="text-mainColor font-semibold hover:underline">View details</a>
+        </div>
+      </div>
+
+      <!-- أزرار التفاعل -->
+      <div class="px-2 py-1 flex items-center justify-between border-t border-gray-50">
+        <button (click)="toggleLike(post, $event)" 
+                class="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-xl transition-colors"
+                [class.text-mainColor]="post.likes.includes(userId())"
+                [class.bg-blue-50]="post.likes.includes(userId())"
+                [class.text-gray-600]="!post.likes.includes(userId())"
+                [class.hover:bg-gray-50]="!post.likes.includes(userId())">
+          @if (post.likes.includes(userId())) {
+            <i class="fa-solid fa-thumbs-up"></i>
+          } @else {
+            <i class="fa-regular fa-thumbs-up"></i>
+          }
+          Like
+        </button>
+
+        <button class="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+          <i class="fa-regular fa-comment"></i> Comment
+        </button>
+        
+        <button class="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+          <i class="fa-solid fa-share-nodes"></i> Share
+        </button>
+      </div>
+    </div>
+  } @empty {
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center text-gray-500">
+      <i class="fa-regular fa-folder-open text-4xl mb-3 text-gray-300"></i>
+      <p>No posts yet. Be the first to post something!</p>
+    </div>
+  }
+  
+</div>
