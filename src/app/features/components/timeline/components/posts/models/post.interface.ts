@@ -5,7 +5,7 @@ export interface Post  {
   image:string;
   privacy: string;
   user: User;
-  sharedPost: null;
+  sharedPost: any;
   likes: any[];
   createdAt: string;
   commentsCount: number;
