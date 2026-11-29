@@ -19,8 +19,11 @@ export class PostsComponent implements OnInit {
   private readonly notiflow = inject(NotiflowService);
 
   allPosts = signal<Post[]>([]);
-  userId = signal<string>('');
   
+  userId = signal<string>('');
+  currentUserName = signal<string>('');
+  currentUserPhoto = signal<string>('');
+
   postForm: FormGroup = this.fb.group({
     body: [''], 
     privacy: ['public', Validators.required]
@@ -39,7 +42,10 @@ export class PostsComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       const user = localStorage.getItem('user');
       if (user) {
-        this.userId.set(JSON.parse(user)._id);
+        const userData = JSON.parse(user);
+        this.userId.set(userData._id);
+        this.currentUserName.set(userData.name);
+        this.currentUserPhoto.set(userData.photo || 'https://i.pravatar.cc/150?img=11');
       }
       this.getPostsData();
     }
@@ -47,10 +53,10 @@ export class PostsComponent implements OnInit {
 
   getPostsData(): void {
     this.postsService.getAllPosts().subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.allPosts.set(res.data.posts);
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error fetching posts:', err);
         this.notiflow.error('Failed to load posts');
       }
@@ -76,25 +82,25 @@ export class PostsComponent implements OnInit {
 
     if (this.editingPostId()) {
       this.postsService.updatePost(this.editingPostId()!, formData).subscribe({
-        next: (res) => {
+        next: (res: any) => {
           this.notiflow.success('Post updated successfully!');
           this.cancelEdit(); 
           this.getPostsData(); 
         },
-        error: (err) => {
+        error: (err: any) => {
           console.error(err);
           this.notiflow.error('Failed to update post');
         }
       });
     } else {
       this.postsService.createPost(formData).subscribe({
-        next: (res) => {
+        next: (res: any) => {
           this.notiflow.success('Post created successfully!');
           this.postForm.reset({ privacy: 'public' });
           this.removeImage();
           this.getPostsData();
         },
-        error: (err) => {
+        error: (err: any) => {
           console.error(err);
           this.notiflow.error('Failed to create post');
         }
@@ -141,7 +147,62 @@ export class PostsComponent implements OnInit {
     event.stopPropagation();
     this.postsService.likePost(post._id).subscribe({
       next: () => this.getPostsData(),
-      error: (err) => console.error('Error liking post:', err)
+      error: (err: any) => console.error('Error liking post:', err)
+    });
+  }
+
+  viewLikes(postId: string) {
+    this.postsService.getPostLikes(postId).subscribe({
+      next: (res: any) => {
+        const users = res.data.likes || res.data.users || [];
+        
+        let htmlContent = '';
+        if (users.length === 0) {
+          htmlContent = '<p class="text-center text-gray-500 py-4">No likes yet.</p>';
+        } else {
+          htmlContent = '<div class="flex flex-col gap-3 mt-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">';
+          users.forEach((user: any) => {
+            htmlContent += `
+              <div class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors" onclick="window.open('/profile/${user._id}', '_blank')">
+                <img src="${user.photo || 'https://i.pravatar.cc/150?img=11'}" class="w-10 h-10 rounded-full object-cover">
+                <div class="text-left">
+                  <p class="font-bold text-gray-800 text-sm">${user.name}</p>
+                  <p class="text-xs text-gray-500">@${user.username}</p>
+                </div>
+              </div>
+            `;
+          });
+          htmlContent += '</div>';
+        }
+
+        Swal.fire({
+          title: 'Likes',
+          html: htmlContent,
+          showConfirmButton: false,
+          showCloseButton: true,
+          customClass: {
+            popup: 'rounded-2xl shadow-xl border border-gray-100',
+            title: 'text-xl font-bold text-gray-800 border-b border-gray-100 pb-3',
+          }
+        });
+      },
+      error: (err: any) => {
+        console.error(err);
+        this.notiflow.error('Failed to load likes');
+      }
+    });
+  }
+
+  sharePost(postId: string) {
+    this.postsService.sharePost(postId).subscribe({
+      next: (res: any) => {
+        this.notiflow.success('Post shared successfully!');
+        this.getPostsData();
+      },
+      error: (err: any) => {
+        console.error(err);
+        this.notiflow.error('Failed to share post');
+      }
     });
   }
 
@@ -176,15 +237,23 @@ export class PostsComponent implements OnInit {
         showCancelButton: true,
         confirmButtonColor: '#00268D',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!'
-      }).then((result) => {
+        confirmButtonText: 'Yes, delete it!',
+        customClass: {
+          popup: 'rounded-2xl shadow-xl border border-gray-100',
+          title: 'text-xl font-bold text-gray-800',
+          htmlContainer: 'text-sm text-gray-500',
+          confirmButton: 'px-6 py-2.5 rounded-xl font-bold shadow-sm transition-colors',
+          cancelButton: 'px-6 py-2.5 rounded-xl font-bold text-gray-700 shadow-sm border border-gray-200 transition-colors'
+        },
+        buttonsStyling: false
+      }).then((result: any) => {
         if (result.isConfirmed) {
           this.postsService.deletePost(post._id).subscribe({
             next: () => {
               this.notiflow.success('Post deleted successfully!');
               this.getPostsData(); 
             },
-            error: (err) => {
+            error: (err: any) => {
               console.error(err);
               this.notiflow.error('Failed to delete post');
             }
@@ -194,11 +263,11 @@ export class PostsComponent implements OnInit {
     }
     else if (action === 'Save') {
       this.postsService.bookmarkPost(post._id).subscribe({
-        next: (res) => {
+        next: (res: any) => {
           this.notiflow.success(post.bookmarked ? 'Removed from saved' : 'Post saved successfully!');
           this.getPostsData();
         },
-        error: (err) => {
+        error: (err: any) => {
           console.error(err);
           this.notiflow.error('Failed to save post');
         }

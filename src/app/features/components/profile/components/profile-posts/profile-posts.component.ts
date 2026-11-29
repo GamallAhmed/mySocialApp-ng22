@@ -11,4 +11,5 @@ export class ProfilePostsComponent {
   @Input() posts: any[] = [];
   @Input() userProfile: any;
   @Input() isLoading: boolean = false;
+
 }

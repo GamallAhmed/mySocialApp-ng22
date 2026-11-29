@@ -11,6 +11,9 @@ import { ForgetPasswordComponent } from './features/components/forget-password/f
 import { NotFoundComponent } from './features/components/not-found/not-found.component';
 import { authGuard } from './core/auth/guards/auth-guard';
 import { userLoggedGuard } from './core/auth/guards/user-logged-guard';
+import { SavedComponent } from './features/components/saved/saved.component';
+import { CommunityComponent } from './features/components/community/community.component';
+import { SettingsComponent } from './features/components/settings/settings.component';
 
 export const routes: Routes = [
     {path:'',redirectTo:'login',pathMatch:'full'},
@@ -24,6 +27,9 @@ export const routes: Routes = [
         children:[
         {path:'profile',component:ProfileComponent,title:'My Profile'},
         {path:'timeline',component:TimelineComponent,title:'Time Line'},
+        {path:'saved',component:SavedComponent,title:'saved Posts'},
+        {path:'community',component:CommunityComponent,title:'Community'},
+        {path:'settings',component:SettingsComponent,title:'Settings'},
         {path:'notifications',component:NotificationComponent,title:'Notification'},
         {path:'changePassworrd',component:ChangePasswordComponent,title:'change password'}
     ]},

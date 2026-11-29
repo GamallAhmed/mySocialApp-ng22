@@ -1,75 +1,50 @@
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sticky top-24">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sticky top-24">
   
-  <!-- العنوان -->
+  <!-- Header -->
   <div class="flex items-center justify-between mb-4">
     <h2 class="font-bold text-gray-800 flex items-center gap-2 text-lg">
       <i class="fa-solid fa-user-group text-mainColor"></i> Suggested Friends
     </h2>
-    <span class="bg-gray-100 text-gray-600 text-xs font-bold px-2 py-1 rounded-md">5</span>
+    <span class="bg-blue-50 text-mainColor text-xs font-bold px-2.5 py-1 rounded-lg">{{ suggestions().length }}</span>
   </div>
 
-  <!-- مربع البحث -->
-  <div class="relative mb-5">
+  <!-- Search Bar -->
+  <div class="relative mb-4">
     <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
       <i class="fa-solid fa-magnifying-glass text-sm"></i>
     </div>
     <input type="text" placeholder="Search friends..." 
-           class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl block pl-9 p-2.5 focus:outline-none focus:border-mainColor focus:ring-1 focus:ring-mainColor transition-colors">
+           class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-xl block pl-9 p-2.5 focus:outline-none focus:border-mainColor focus:ring-1 focus:ring-mainColor transition-all">
   </div>
 
-  <!-- قائمة الأصدقاء -->
-  <div class="space-y-3">
-    
-    <!-- صديق 1 -->
-    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl transition-colors border border-transparent hover:border-gray-100">
-      <div class="flex items-center gap-3 cursor-pointer">
-        <img src="https://i.pravatar.cc/150?img=12" alt="user" class="w-10 h-10 rounded-full object-cover">
-        <div>
-          <h3 class="text-sm font-bold text-gray-800 hover:text-mainColor transition-colors">Ahmed Bahnasy</h3>
-          <p class="text-xs text-gray-500">@bahnasy2022</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">25 followers</p>
+  <!-- Friends List (Scrollable) -->
+  <div class="max-h-[350px] overflow-y-auto pr-1 custom-scrollbar">
+    <div class="space-y-1">
+      @for (user of suggestions(); track user._id) {
+        
+        <!-- Friend Card -->
+        <div [routerLink]="['/profile', user._id]" class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl transition-all cursor-pointer group border border-transparent hover:border-gray-100">
+          
+          <div class="flex items-center gap-3 w-full overflow-hidden">
+            <img [src]="user.photo || 'https://i.pravatar.cc/150?img=11'" alt="user" class="w-10 h-10 rounded-full object-cover border border-gray-100 shrink-0">
+            
+            <div class="flex flex-col min-w-0">
+              <h3 class="text-sm font-bold text-gray-800 group-hover:text-mainColor transition-colors truncate">{{ user.name }}</h3>
+              <p class="text-xs text-gray-500 truncate">&#64;{{ user.username }}</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">{{ user.followersCount || 0 }} followers</p>
+            </div>
+          </div>
+          
+          <button (click)="followUser(user._id, $event)" class="bg-blue-50 text-mainColor text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-mainColor hover:text-white transition-colors flex items-center gap-1 shrink-0 ml-2">
+            <i class="fa-solid fa-user-plus text-2xs"></i> Follow
+          </button>
+          
         </div>
-      </div>
-      <button class="bg-blue-50 text-mainColor text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-mainColor hover:text-white transition-colors flex items-center gap-1">
-        <i class="fa-solid fa-user-plus text-[10px]"></i> Follow
-      </button>
+        
+      } @empty {
+        <p class="text-center text-sm text-gray-500 py-6">No suggestions available.</p>
+      }
     </div>
-    
-    <!-- صديق 2 -->
-    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl transition-colors border border-transparent hover:border-gray-100">
-      <div class="flex items-center gap-3 cursor-pointer">
-        <img src="https://i.pravatar.cc/150?img=13" alt="user" class="w-10 h-10 rounded-full object-cover">
-        <div>
-          <h3 class="text-sm font-bold text-gray-800 hover:text-mainColor transition-colors">Ahmed Abd Al...</h3>
-          <p class="text-xs text-gray-500">@ahmedmutti</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">23 followers</p>
-        </div>
-      </div>
-      <button class="bg-blue-50 text-mainColor text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-mainColor hover:text-white transition-colors flex items-center gap-1">
-        <i class="fa-solid fa-user-plus text-[10px]"></i> Follow
-      </button>
-    </div>
-
-    <!-- صديق 3 -->
-    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl transition-colors border border-transparent hover:border-gray-100">
-      <div class="flex items-center gap-3 cursor-pointer">
-        <img src="https://i.pravatar.cc/150?img=14" alt="user" class="w-10 h-10 rounded-full object-cover">
-        <div>
-          <h3 class="text-sm font-bold text-gray-800 hover:text-mainColor transition-colors">Ahmed Abd Al...</h3>
-          <p class="text-xs text-gray-500">@ahmedmutti3i</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">17 followers</p>
-        </div>
-      </div>
-      <button class="bg-blue-50 text-mainColor text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-mainColor hover:text-white transition-colors flex items-center gap-1">
-        <i class="fa-solid fa-user-plus text-[10px]"></i> Follow
-      </button>
-    </div>
-
   </div>
-
-  <!-- زرار View More -->
-  <button class="w-full mt-4 py-2.5 text-sm font-bold text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 hover:text-mainColor transition-colors">
-    View more
-  </button>
 
 </div>

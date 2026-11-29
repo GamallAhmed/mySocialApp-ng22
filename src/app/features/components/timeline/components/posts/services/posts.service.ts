@@ -45,4 +45,14 @@ deletePost(postId: string): Observable<any> {
   bookmarkPost(postId: string): Observable<any> {
     return this.httpClient.put(`${environment.baseUrl}/posts/${postId}/bookmark`, {}, { headers: this.getHeaders() });
   }
+   getHomeFeed(limit: number = 10): Observable<any> {
+    return this.httpClient.get(`${environment.baseUrl}/posts/feed?only=following&limit=${limit}`, { headers: this.getHeaders() });
+  }
+    getPostLikes(postId: string): Observable<any> {
+    return this.httpClient.get(`${environment.baseUrl}/posts/${postId}/likes`, { headers: this.getHeaders() });
+  }
+
+  sharePost(postId: string): Observable<any> {
+    return this.httpClient.post(`${environment.baseUrl}/posts/${postId}/share`, {}, { headers: this.getHeaders() });
+  }
 }

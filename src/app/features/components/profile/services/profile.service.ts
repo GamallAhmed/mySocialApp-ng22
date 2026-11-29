@@ -26,7 +26,10 @@ export class ProfileService {
    getUserPosts(userId: string): Observable<any> {
     return this.httpClient.get(`${environment.baseUrl}/users/${userId}/posts`, { headers: this.getHeaders() });
   }
-
+  // Change Password 
+  changePassword(data: any): Observable<any> {
+    return this.httpClient.patch(`${environment.baseUrl}/users/change-password`, data, { headers: this.getHeaders() });
+  }
   //Upload Photo  
   uploadPhoto(formData: FormData): Observable<any> {
     return this.httpClient.put(`${environment.baseUrl}/users/upload-photo`, formData, { headers: this.getHeaders() });
@@ -36,4 +39,13 @@ export class ProfileService {
   getBookmarks(): Observable<any> {
     return this.httpClient.get(`${environment.baseUrl}/users/bookmarks`, { headers: this.getHeaders() });
   }
+  
+  getFollowSuggestions(): Observable<any> {
+    return this.httpClient.get(`${environment.baseUrl}/users/suggestions`, { headers: this.getHeaders() });
+  }
+
+  followUser(userId: string): Observable<any> {
+    return this.httpClient.put(`${environment.baseUrl}/users/${userId}/follow`, {}, { headers: this.getHeaders() });
+  }
+
 }

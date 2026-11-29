@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-side-left',
-  styleUrl: './side-left.component.css',
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './side-left.component.html',
+  styleUrl: './side-left.component.css',
 })
 export class SideLeftComponent {}

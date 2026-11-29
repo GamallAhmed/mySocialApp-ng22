@@ -59,13 +59,17 @@ export class ProfileComponent implements OnInit {
   }
 
   onPhotoUpdated(newPhotoUrl: string) {
+    // 1. تحديث الصورة في الواجهة
     this.userProfile.update((profile: any) => ({ ...profile, photo: newPhotoUrl }));
 
+    // 2. تحديث الـ localStorage
     const localUser = localStorage.getItem('user');
     if (localUser) {
       const userObj = JSON.parse(localUser);
       userObj.photo = newPhotoUrl;
       localStorage.setItem('user', JSON.stringify(userObj));
+      
+      // 3. عمل ريفريش عشان كارت البوستات والناف بار يقرأوا الصورة الجديدة
       window.location.reload();
     }
   }

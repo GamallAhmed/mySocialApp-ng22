@@ -1,0 +1,14 @@
+/* Custom Scrollbar for Sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px; /* عرض السكرول */
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* لون الخلفية */
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #e5e7eb; /* لون السكرول نفسه (رمادي فاتح) */
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db; /* لون السكرول لما تقف عليه */
+}
