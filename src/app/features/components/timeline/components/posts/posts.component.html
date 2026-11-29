@@ -1,6 +1,5 @@
 <div (click)="closeAll()" class="flex flex-col gap-4">
 
-  <!-- 1. كارت كتابة / تعديل بوست -->
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-2">
     
     @if (editingPostId()) {
@@ -52,7 +51,6 @@
           </button>
         </div>
         
-        <!-- زرار الإرسال (حل مشكلة الـ Hydration) -->
         <button type="submit" 
                 ngSkipHydration
                 class="bg-mainColor text-white font-bold text-sm px-6 py-2 rounded-xl flex items-center gap-2 hover:bg-blue-900 transition-colors shadow-sm">
@@ -64,11 +62,9 @@
     </form>
   </div>
 
-  <!-- 2. عرض البوستات -->
   @for (post of allPosts(); track post._id) {
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 relative">
       
-      <!-- رأس البوست -->
       <div class="p-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <img [src]="post.user.photo || 'https://i.pravatar.cc/150?img=11'" alt="User" class="w-10 h-10 rounded-full object-cover border border-gray-100">
@@ -104,7 +100,6 @@
           </div>
         </div>
 
-        <!-- الـ 3 نقط -->
         <div class="relative">
           <button (click)="toggleMenu(post._id, $event)" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors">
             <i class="fa-solid fa-ellipsis text-lg"></i>
@@ -121,7 +116,11 @@
                 </button>
               } @else {
                 <button (click)="executeAction('Save', post)" class="w-full text-left flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">
-                  <i class="fa-regular fa-bookmark text-gray-400 w-4"></i> Save Post
+                  @if (post.bookmarked) {
+                    <i class="fa-solid fa-bookmark text-mainColor w-4"></i> <span class="text-mainColor">Unsave Post</span>
+                  } @else {
+                    <i class="fa-regular fa-bookmark text-gray-400 w-4"></i> Save Post
+                  }
                 </button>
               }
             </div>
@@ -129,19 +128,16 @@
         </div>
       </div>
 
-      <!-- محتوى البوست -->
       @if (post.body) {
         <div class="px-4 pb-3 text-gray-800 text-sm whitespace-pre-wrap">{{ post.body }}</div>
       }
 
-      <!-- صورة البوست -->
       @if (post.image) {
         <div class="px-4 pb-3">
           <img [src]="post.image" alt="Post image" class="w-full rounded-xl object-cover max-h-[500px]">
         </div>
       }
 
-      <!-- إحصائيات البوست -->
       <div class="px-4 py-2 flex items-center justify-between text-xs text-gray-500 border-b border-gray-100">
         <div class="flex items-center gap-1">
           <div class="bg-blue-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[8px]"><i class="fa-solid fa-thumbs-up"></i></div>
@@ -154,7 +150,6 @@
         </div>
       </div>
 
-      <!-- أزرار التفاعل -->
       <div class="px-2 py-1 flex items-center justify-between border-t border-gray-50">
         <button (click)="toggleLike(post, $event)" 
                 class="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-xl transition-colors"

@@ -1,0 +1,17 @@
+<div class="max-w-[1000px] mx-auto px-4 mt-4">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-2 flex gap-2 w-max">
+    
+    <button 
+      (click)="changeTab('posts')" 
+      [class]="activeTab === 'posts' ? 'px-6 py-2.5 text-sm font-bold text-mainColor bg-blue-50 rounded-xl transition-all' : 'px-6 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-50 rounded-xl transition-all'">
+      <i class="fa-solid fa-table-cells-large mr-2"></i> My Posts
+    </button>
+    
+    <button 
+      (click)="changeTab('saved')" 
+      [class]="activeTab === 'saved' ? 'px-6 py-2.5 text-sm font-bold text-mainColor bg-blue-50 rounded-xl transition-all' : 'px-6 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-50 rounded-xl transition-all'">
+      <i class="fa-regular fa-bookmark mr-2"></i> Saved
+    </button>
+    
+  </div>
+</div>

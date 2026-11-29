@@ -1,1 +1,26 @@
-<p>profile works!</p>
+<app-profile-header 
+  [userProfile]="userProfile()" 
+  [postsCount]="userPosts().length"
+  (photoUpdated)="onPhotoUpdated($event)">
+</app-profile-header>
+
+<app-profile-tabs 
+  [activeTab]="activeTab()" 
+  (tabChanged)="onTabChange($event)">
+</app-profile-tabs>
+
+@if (activeTab() === 'posts') {
+  <app-profile-posts 
+    [posts]="userPosts()" 
+    [userProfile]="userProfile()" 
+    [isLoading]="isLoading()">
+  </app-profile-posts>
+}
+
+@if (activeTab() === 'saved') {
+  <app-profile-posts 
+    [posts]="savedPosts()" 
+    [userProfile]="userProfile()" 
+    [isLoading]="isLoading()">
+  </app-profile-posts>
+}

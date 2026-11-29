@@ -1,0 +1,68 @@
+<div class="max-w-250 mx-auto px-4 mt-4 pb-10">
+  
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-10">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-mainColor rounded-full animate-spin"></div>
+    </div>
+  } @else {
+    
+    <div class="flex flex-col gap-4">
+      @for (post of posts; track post._id) {
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          
+          <!-- رأس البوست -->
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <img [src]="userProfile?.photo || 'https://i.pravatar.cc/150?img=11'" class="w-10 h-10 rounded-full object-cover">
+              <div>
+                <h4 class="font-bold text-sm text-gray-800">{{ userProfile?.name }}</h4>
+                <p class="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
+                  <span>&#64;{{ userProfile?.username }}</span>
+                  <span>&middot;</span>
+                  <span>{{ post.createdAt | date:'MMM d, h:mm a' }}</span>
+                </p>
+              </div>
+            </div>
+            <!-- زرار الخيارات -->
+            <button class="text-gray-400 hover:text-gray-600">
+              <i class="fa-solid fa-ellipsis"></i>
+            </button>
+          </div>
+
+          <!-- محتوى البوست -->
+          <p class="text-gray-800 text-sm whitespace-pre-wrap">{{ post.body }}</p>
+          
+          <!-- صورة البوست -->
+          @if (post.image) {
+            <img [src]="post.image" class="w-full rounded-xl mt-3 max-h-96 object-cover border border-gray-100">
+          }
+
+          <!-- أزرار التفاعل -->
+          <div class="flex items-center justify-between border-t border-gray-100 pt-3 mt-4">
+            <div class="flex gap-4 text-sm font-semibold text-gray-500">
+              <button class="flex items-center gap-1.5 hover:text-mainColor transition-colors">
+                <i class="fa-regular fa-thumbs-up"></i> {{ post.likesCount }}
+              </button>
+              <button class="flex items-center gap-1.5 hover:text-mainColor transition-colors">
+                <i class="fa-regular fa-comment"></i> {{ post.commentsCount }}
+              </button>
+              <button class="flex items-center gap-1.5 hover:text-mainColor transition-colors">
+                <i class="fa-solid fa-share-nodes"></i> {{ post.sharesCount }}
+              </button>
+            </div>
+          </div>
+
+        </div>
+      } @empty {
+        <!-- لو مفيش بوستات -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center text-gray-500">
+          <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fa-regular fa-folder-open text-2xl text-gray-400"></i>
+          </div>
+          <p class="font-medium">No posts to show here yet.</p>
+        </div>
+      }
+    </div>
+
+  }
+</div>

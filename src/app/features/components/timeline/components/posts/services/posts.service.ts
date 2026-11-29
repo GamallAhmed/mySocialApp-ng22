@@ -41,5 +41,8 @@ deletePost(postId: string): Observable<any> {
     likePost(postId: string): Observable<any> {
     return this.httpClient.put(`${environment.baseUrl}/posts/${postId}/like`, {}, { headers: this.getHeaders() });
   }
-
+    // Save PosT
+  bookmarkPost(postId: string): Observable<any> {
+    return this.httpClient.put(`${environment.baseUrl}/posts/${postId}/bookmark`, {}, { headers: this.getHeaders() });
+  }
 }

@@ -18,11 +18,9 @@ export class PostsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly notiflow = inject(NotiflowService);
 
-  // 1. متغيرات الداتا
   allPosts = signal<Post[]>([]);
   userId = signal<string>('');
   
-  // 2. متغيرات الفورم
   postForm: FormGroup = this.fb.group({
     body: [''], 
     privacy: ['public', Validators.required]
@@ -31,11 +29,9 @@ export class PostsComponent implements OnInit {
   selectedImage = signal<File | null>(null);
   imagePreview = signal<string | null>(null);
 
-  // 3. متغيرات التعديل (Edit)
   editingPostId = signal<string | null>(null);
   editingImageUrl = signal<string | null>(null);
 
-  // 4. متغيرات القوايم (Dropdowns)
   openMenuId = signal<string | null>(null);
   openPrivacyId = signal<string | null>(null);
 
@@ -62,7 +58,6 @@ export class PostsComponent implements OnInit {
   }
 
   onCreateOrUpdatePost() {
-    // حماية إضافية عشان نضمن إن مفيش طلب بيتبعت من السيرفر
     if (!isPlatformBrowser(this.platformId)) return;
 
     const bodyText = this.postForm.value.body?.trim();
@@ -80,7 +75,6 @@ export class PostsComponent implements OnInit {
     if (hasNewImage) formData.append('image', this.selectedImage()!);
 
     if (this.editingPostId()) {
-      // وضع التعديل
       this.postsService.updatePost(this.editingPostId()!, formData).subscribe({
         next: (res) => {
           this.notiflow.success('Post updated successfully!');
@@ -93,7 +87,6 @@ export class PostsComponent implements OnInit {
         }
       });
     } else {
-      // وضع الإنشاء
       this.postsService.createPost(formData).subscribe({
         next: (res) => {
           this.notiflow.success('Post created successfully!');
@@ -196,6 +189,18 @@ export class PostsComponent implements OnInit {
               this.notiflow.error('Failed to delete post');
             }
           });
+        }
+      });
+    }
+    else if (action === 'Save') {
+      this.postsService.bookmarkPost(post._id).subscribe({
+        next: (res) => {
+          this.notiflow.success(post.bookmarked ? 'Removed from saved' : 'Post saved successfully!');
+          this.getPostsData();
+        },
+        error: (err) => {
+          console.error(err);
+          this.notiflow.error('Failed to save post');
         }
       });
     }
