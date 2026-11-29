@@ -1,0 +1,19 @@
+<div class="max-w-200 mx-auto py-8 px-4">
+  
+  <div class="mb-8 flex items-center gap-4">
+    <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-mainColor text-2xl shadow-sm border border-blue-100">
+      <i class="fa-regular fa-bookmark"></i>
+    </div>
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800">Saved Posts</h2>
+      <p class="text-sm text-gray-500">All the posts you saved for later.</p>
+    </div>
+  </div>
+  
+  <app-profile-posts 
+    [posts]="savedPosts()" 
+    [userProfile]="userProfile()" 
+    [isLoading]="isLoading()">
+  </app-profile-posts>
+  
+</div>

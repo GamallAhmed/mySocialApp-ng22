@@ -1,0 +1,18 @@
+<div class="max-w-[1200px] mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+
+  <!-- 1. العمود الشمال -->
+  <div class="hidden md:block md:col-span-3">
+    <app-side-left></app-side-left>
+  </div>
+  <!-- 2. العمود الأوسط (البوستات بس) -->
+  <!-- 2. العمود الأوسط -->
+  <div class="col-span-1 md:col-span-6">
+    <app-posts ngSkipHydration></app-posts>
+  </div>
+
+  <!-- 3. العمود اليمين -->
+  <div class="hidden md:block md:col-span-3">
+    <app-side-right></app-side-right>
+  </div>
+
+</div>

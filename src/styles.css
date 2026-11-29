@@ -1,3 +1,26 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+
+@theme{
+    --color-mainColor:#00268D;
+    --color-secondColor:#F0F2F5
+}
+@utility container{
+    margin-inline:auto;
+}
+body{
+    background-color: var(--color-secondColor);
+    font-family: "SN Pro", sans-serif;
+}
+.swal2-popup {
+  font-family: inherit !important; /* بياخد نفس خط الموقع */
+}
+
+/* إخفاء التركيز الافتراضي من الأزرار عشان ميبانش شكلها وحش */
+.swal2-styled:focus {
+  box-shadow: none !important;
+}

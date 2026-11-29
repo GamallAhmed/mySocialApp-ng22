@@ -1,0 +1,50 @@
+<div class="max-w-[1000px] mx-auto py-8 px-4">
+  
+  <!-- Header -->
+  <div class="mb-8 flex items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+    <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-mainColor text-2xl">
+      <i class="fa-solid fa-users"></i>
+    </div>
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800">Community</h2>
+      <p class="text-sm text-gray-500 mt-1">Discover new people and grow your network.</p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center py-10">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-mainColor rounded-full animate-spin"></div>
+    </div>
+  } @else {
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+      @for (user of users(); track user._id) {
+        
+        <!-- كارت الشخص -->
+        <div [routerLink]="['/profile', user._id]" 
+             class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col items-center text-center hover:shadow-md transition-all cursor-pointer group">
+          
+          <!-- الصورة -->
+          <img [src]="user.photo || 'https://i.pravatar.cc/150?img=11'" alt="User" 
+               class="w-20 h-20 rounded-full object-cover border-4 border-gray-50 mb-3 group-hover:border-blue-50 transition-all">
+          
+          <!-- الاسم -->
+          <h3 class="font-bold text-gray-800 truncate w-full">{{ user.name }}</h3>
+          <p class="text-xs text-gray-500 mb-3 truncate w-full">&#64;{{ user.username }}</p>
+          
+          <button (click)="followUser(user._id, $event)" 
+                  class="w-full bg-blue-50 text-mainColor text-xs font-bold py-2 rounded-lg hover:bg-mainColor hover:text-white transition-colors flex items-center justify-center gap-1">
+            <i class="fa-solid fa-user-plus"></i> Follow
+          </button>
+          
+        </div>
+      } @empty {
+        <div class="col-span-full bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center text-gray-500">
+          <i class="fa-solid fa-users-slash text-4xl text-gray-300 mb-3"></i>
+          <p>No new people to suggest right now.</p>
+        </div>
+      }
+    </div>
+
+  }
+</div>
