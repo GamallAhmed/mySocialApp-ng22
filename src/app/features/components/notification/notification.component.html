@@ -1,1 +1,218 @@
-<p>notification works!</p>
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-8">
+    <div>
+      <div class="flex items-center gap-3 mb-2">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+          Notifications
+        </h1>
+
+        @if (unreadCount() > 0) {
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold">
+            {{ unreadCount() }} New
+          </span>
+        }
+      </div>
+
+      <p class="text-sm text-gray-500">
+        Stay updated with everything happening in your network.
+      </p>
+    </div>
+
+    @if (unreadCount() > 0) {
+      <button
+        (click)="markAllAsRead()"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all">
+        <i class="fa-solid fa-check-double text-blue-500"></i>
+        Mark all as read
+      </button>
+    }
+  </div>
+
+  <!-- Notifications Container -->
+  <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+
+    <!-- Filters -->
+    <div class="flex items-center justify-between px-5 sm:px-7 py-5 border-b border-gray-100">
+      <div>
+        <h2 class="font-bold text-gray-900 text-base">Your activity</h2>
+        <p class="text-xs text-gray-400 mt-1">
+          Updates from your community
+        </p>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-gray-100/80 p-1 rounded-xl">
+        <button
+          (click)="activeTab.set('all')"
+          [class]="activeTab() === 'all'
+            ? 'bg-white text-blue-600 shadow-sm'
+            : 'text-gray-500 hover:text-gray-800'"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          All
+        </button>
+
+        <button
+          (click)="activeTab.set('unread')"
+          [class]="activeTab() === 'unread'
+            ? 'bg-white text-blue-600 shadow-sm'
+            : 'text-gray-500 hover:text-gray-800'"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          Unread
+
+          @if (unreadCount() > 0) {
+            <span class="min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 text-[10px] font-bold">
+              {{ unreadCount() }}
+            </span>
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Notification List -->
+    <div class="divide-y divide-gray-100">
+
+      @if (isLoading()) {
+
+        <div class="p-8 space-y-5">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="flex items-center gap-4 animate-pulse">
+              <div class="w-12 h-12 rounded-full bg-gray-100"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-3 bg-gray-100 rounded w-1/2"></div>
+                <div class="h-3 bg-gray-100 rounded w-1/4"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+      } @else {
+
+        @for (notif of filteredNotifications(); track notif._id) {
+
+          <div
+            (click)="markAsRead(notif._id)"
+            [class]="!notif.isRead
+              ? 'bg-blue-50/40'
+              : 'bg-white'"
+            class="group relative flex items-start gap-4 px-5 sm:px-7 py-5 hover:bg-gray-50 transition-all cursor-pointer">
+
+            <!-- Unread Indicator -->
+            @if (!notif.isRead) {
+              <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500 rounded-r-full"></div>
+            }
+
+            <!-- Avatar -->
+            <div class="relative shrink-0">
+              <img
+                [src]="notif.sender?.photo || 'https://i.pravatar.cc/150?img=11'"
+                [alt]="notif.sender?.name || 'User'"
+                class="w-12 h-12 rounded-full object-cover border border-gray-100 shadow-sm">
+
+              <!-- Activity Icon -->
+              <div
+                [class]="{
+                  'bg-red-50 text-red-500': notif.type === 'like',
+                  'bg-blue-50 text-blue-500': notif.type === 'comment',
+                  'bg-green-50 text-green-600': notif.type === 'follow',
+                  'bg-purple-50 text-purple-500': notif.type === 'share'
+                }"
+                class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-[10px]">
+
+                @if (notif.type === 'like') {
+                  <i class="fa-solid fa-heart"></i>
+                } @else if (notif.type === 'comment') {
+                  <i class="fa-solid fa-comment"></i>
+                } @else if (notif.type === 'follow') {
+                  <i class="fa-solid fa-user-plus"></i>
+                } @else if (notif.type === 'share') {
+                  <i class="fa-solid fa-share"></i>
+                } @else {
+                  <i class="fa-solid fa-bell"></i>
+                }
+              </div>
+            </div>
+
+            <!-- Notification Content -->
+            <div class="flex-1 min-w-0 pt-0.5">
+
+              <p class="text-sm text-gray-700 leading-relaxed">
+                <span class="font-bold text-gray-900">
+                  {{ notif.sender?.name || 'Someone' }}
+                </span>
+
+                @if (notif.type === 'like') {
+                  liked your post.
+                } @else if (notif.type === 'comment') {
+                  commented on your post.
+                } @else if (notif.type === 'follow') {
+                  started following you.
+                } @else if (notif.type === 'share') {
+                  shared your post.
+                } @else {
+                  interacted with your post.
+                }
+              </p>
+
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-xs text-gray-400">
+                  {{ notif.createdAt | date:'short' }}
+                </span>
+
+                @if (!notif.isRead) {
+                  <span class="text-[10px] font-bold text-blue-600">
+                    • NEW
+                  </span>
+                }
+              </div>
+
+            </div>
+
+            <!-- Unread Dot -->
+            @if (!notif.isRead) {
+              <div class="shrink-0 w-2 h-2 rounded-full bg-blue-500 mt-2"></div>
+            }
+
+          </div>
+
+        } @empty {
+
+          <!-- Empty State -->
+          <div class="flex flex-col items-center justify-center text-center px-6 py-20">
+
+            <div class="w-20 h-20 rounded-3xl bg-blue-50 flex items-center justify-center mb-5">
+              <i class="fa-regular fa-bell text-3xl text-blue-500"></i>
+            </div>
+
+            @if (activeTab() === 'unread') {
+              <h3 class="text-lg font-bold text-gray-900">
+                You're all caught up!
+              </h3>
+              <p class="text-sm text-gray-500 mt-2 max-w-xs leading-relaxed">
+                You've read all your notifications. Check back later for new updates.
+              </p>
+            } @else {
+              <h3 class="text-lg font-bold text-gray-900">
+                No notifications yet
+              </h3>
+              <p class="text-sm text-gray-500 mt-2 max-w-xs leading-relaxed">
+                When someone likes, comments, shares, or follows you, you'll see it here.
+              </p>
+            }
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <p class="text-center text-xs text-gray-400 mt-6">
+    You're all caught up with your latest activity.
+  </p>
+
+</div>
