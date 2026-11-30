@@ -3,11 +3,12 @@ import { isPlatformBrowser, DatePipe, TitleCasePipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PostsService } from './services/posts.service';
 import { Post } from './models/post.interface';
+import { CommentsComponent } from './comments/comments.component';
 import { NotiflowService } from 'ngx-notiflow';
 import Swal from 'sweetalert2';
 
 @Component({
-  imports: [DatePipe, TitleCasePipe, ReactiveFormsModule],
+  imports: [DatePipe, TitleCasePipe, ReactiveFormsModule, CommentsComponent],
   selector: 'app-posts',
   styleUrl: './posts.component.css',
   templateUrl: './posts.component.html',
@@ -19,16 +20,16 @@ export class PostsComponent implements OnInit {
   private readonly notiflow = inject(NotiflowService);
 
   allPosts = signal<Post[]>([]);
-  
+
   userId = signal<string>('');
   currentUserName = signal<string>('');
   currentUserPhoto = signal<string>('');
 
   postForm: FormGroup = this.fb.group({
-    body: [''], 
+    body: [''],
     privacy: ['public', Validators.required]
   });
-  
+
   selectedImage = signal<File | null>(null);
   imagePreview = signal<string | null>(null);
 
@@ -37,6 +38,8 @@ export class PostsComponent implements OnInit {
 
   openMenuId = signal<string | null>(null);
   openPrivacyId = signal<string | null>(null);
+
+  openCommentsPostIds = signal<Set<string>>(new Set());
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -63,6 +66,29 @@ export class PostsComponent implements OnInit {
     });
   }
 
+  toggleComments(postId: string, event?: Event): void {
+    event?.stopPropagation();
+    this.openCommentsPostIds.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(postId)) {
+        next.delete(postId);
+      } else {
+        next.add(postId);
+      }
+      return next;
+    });
+  }
+
+  onCommentCountChange(postId: string, delta: number): void {
+    this.allPosts.update((posts) =>
+      posts.map((post) =>
+        post._id === postId
+          ? { ...post, commentsCount: Math.max(0, (post.commentsCount || 0) + delta) }
+          : post
+      )
+    );
+  }
+
   onCreateOrUpdatePost() {
     if (!isPlatformBrowser(this.platformId)) return;
 
@@ -82,10 +108,10 @@ export class PostsComponent implements OnInit {
 
     if (this.editingPostId()) {
       this.postsService.updatePost(this.editingPostId()!, formData).subscribe({
-        next: (res: any) => {
+        next: () => {
           this.notiflow.success('Post updated successfully!');
-          this.cancelEdit(); 
-          this.getPostsData(); 
+          this.cancelEdit();
+          this.getPostsData();
         },
         error: (err: any) => {
           console.error(err);
@@ -94,7 +120,7 @@ export class PostsComponent implements OnInit {
       });
     } else {
       this.postsService.createPost(formData).subscribe({
-        next: (res: any) => {
+        next: () => {
           this.notiflow.success('Post created successfully!');
           this.postForm.reset({ privacy: 'public' });
           this.removeImage();
@@ -130,7 +156,7 @@ export class PostsComponent implements OnInit {
     });
     this.editingPostId.set(post._id);
     this.editingImageUrl.set(post.image || null);
-    
+
     this.removeImage();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     this.closeAll();
@@ -155,7 +181,7 @@ export class PostsComponent implements OnInit {
     this.postsService.getPostLikes(postId).subscribe({
       next: (res: any) => {
         const users = res.data.likes || res.data.users || [];
-        
+
         let htmlContent = '';
         if (users.length === 0) {
           htmlContent = '<p class="text-center text-gray-500 py-4">No likes yet.</p>';
@@ -195,7 +221,7 @@ export class PostsComponent implements OnInit {
 
   sharePost(postId: string) {
     this.postsService.sharePost(postId).subscribe({
-      next: (res: any) => {
+      next: () => {
         this.notiflow.success('Post shared successfully!');
         this.getPostsData();
       },
@@ -228,7 +254,7 @@ export class PostsComponent implements OnInit {
 
     if (action === 'Edit') {
       this.startEdit(post);
-    } 
+    }
     else if (action === 'Delete') {
       Swal.fire({
         title: 'Are you sure?',
@@ -251,7 +277,7 @@ export class PostsComponent implements OnInit {
           this.postsService.deletePost(post._id).subscribe({
             next: () => {
               this.notiflow.success('Post deleted successfully!');
-              this.getPostsData(); 
+              this.getPostsData();
             },
             error: (err: any) => {
               console.error(err);
@@ -263,7 +289,7 @@ export class PostsComponent implements OnInit {
     }
     else if (action === 'Save') {
       this.postsService.bookmarkPost(post._id).subscribe({
-        next: (res: any) => {
+        next: () => {
           this.notiflow.success(post.bookmarked ? 'Removed from saved' : 'Post saved successfully!');
           this.getPostsData();
         },
